@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sửa đơn hàng</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<div class="edit-container">
+
+    <h2>Sửa thông tin đơn hàng</h2>
+
+    <form th:action="@{/orders/update}" method="post">
+
+        <!-- ===== ID ĐƠN HÀNG ===== -->
+        <input type="hidden" name="id" th:value="${order.id}"/>
+
+        <!-- ===== LOẠI SẢN PHẨM ===== -->
+        <label>Loại sản phẩm</label>
+        <select name="categoryId"
+                onchange="location.href='?categoryId=' + this.value"
+                required>
+            <option value="">-- Chọn loại --</option>
+            <option th:each="c : ${categories}"
+                    th:value="${c.id}"
+                    th:selected="${selectedCategoryId != null
+                                  ? c.id == selectedCategoryId
+                                  : (order.product != null and c.id == order.product.category.id)}"
+                    th:text="${c.name}">
+            </option>
+        </select>
+
+        <!-- ===== SẢN PHẨM ===== -->
+        <label>Sản phẩm</label>
+        <select name="productId" required>
+            <option value="">-- Chọn sản phẩm --</option>
+            <option th:each="p : ${products}"
+                    th:value="${p.id}"
+                    th:selected="${order.product != null and p.id == order.product.id}"
+                    th:text="${p.name}">
+            </option>
+        </select>
+
+        <!-- ===== NGÀY MUA ===== -->
+        <label>Ngày mua</label>
+        <input type="date"
+               name="purchaseDate"
+               th:value="${#temporals.format(order.purchaseDate, 'yyyy-MM-dd')}"
+               required>
+        <div th:if="${dateError}" class="error" th:text="${dateError}"></div>
+
+        <!-- ===== SỐ LƯỢNG ===== -->
+        <label>Số lượng</label>
+        <input type="number"
+               name="quantity"
+               th:value="${order.quantity}"
+               min="1"
+               required>
+        <div th:if="${quantityError}" class="error" th:text="${quantityError}"></div>
+
+        <!-- ===== ACTIONS ===== -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">Cập nhật</button>
+            <a th:href="@{/orders}" class="btn btn-secondary">Hủy</a>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

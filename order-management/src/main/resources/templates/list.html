@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý đơn hàng</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Quản lý đơn hàng</h2>
+
+    <a href="/orders" class="btn btn-secondary back-btn">← Quay lại danh sách tất cả</a>
+
+    <!-- ===== LỌC THEO NGÀY ===== -->
+    <form th:action="@{/orders/filter}" method="get">
+        <label>Từ ngày</label>
+        <input type="text" name="startDate" th:value="${startDate}" placeholder="dd/MM/yyyy">
+
+        <label>Đến ngày</label>
+        <input type="text" name="endDate" th:value="${endDate}" placeholder="dd/MM/yyyy">
+
+        <button type="submit" class="btn btn-primary">Xem</button>
+    </form>
+
+    <!-- ===== XEM TOP ===== -->
+    <form th:action="@{/orders/top}" method="get">
+        <label>Số lượng top</label>
+        <input type="number" name="limit" th:value="${limit}">
+        <button type="submit" class="btn btn-primary">Xem top</button>
+    </form>
+
+    <!-- ===== TABLE ===== -->
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã đơn</th>
+            <th>Tên sản phẩm</th>
+            <th>Giá</th>
+            <th>Loại sản phẩm</th>
+            <th>Ngày mua</th>
+            <th>Số lượng</th>
+            <th>Tổng tiền</th>
+            <th>Chức năng</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order, stat : ${orderPage.content}">
+            <td th:text="${orderPage.number * orderPage.size + stat.index + 1}"></td>
+            <td th:text="${order.id}"></td>
+            <td th:text="${order.product.name}"></td>
+            <td th:text="${order.product.price}"></td>
+            <td th:text="${order.product.category.name}"></td>
+            <td th:text="${#temporals.format(order.purchaseDate, 'dd/MM/yyyy')}"></td>
+            <td th:text="${order.quantity}"></td>
+            <td th:text="${order.totalPrice}"></td>
+            <td>
+                <a th:href="@{/orders/edit/{id}(id=${order.id})}"
+                   class="btn btn-secondary">Sửa</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- ===== PHÂN TRANG ===== -->
+    <div class="pagination">
+        <a th:if="${orderPage.hasPrevious()}"
+           th:href="@{/orders(page=${orderPage.number - 1})}"
+           class="btn btn-secondary">Prev</a>
+
+        <span>Trang <span th:text="${orderPage.number + 1}"></span></span>
+
+        <a th:if="${orderPage.hasNext()}"
+           th:href="@{/orders(page=${orderPage.number + 1})}"
+           class="btn btn-secondary">Next</a>
+    </div>
+
+</div>
+
+</body>
+</html>
